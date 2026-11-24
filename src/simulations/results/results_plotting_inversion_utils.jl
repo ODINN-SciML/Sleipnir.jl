@@ -174,7 +174,7 @@ end
     plot_surface_change(results, glacier; B = results.B, title = nothing) -> Figure
 
 Change of the surface between the first and the last dated DEM of the glacier
-(`glacier.surfaceData`) that are inside the simulated period: (a) from the DEMs, (b) from the
+(`glacier.surfaceElevationData`) that are inside the simulated period: (a) from the DEMs, (b) from the
 model, with the same colour range, and (c) the difference model minus DEMs.
 
 Red is a lower surface (negative) and blue a higher one (positive). Cells where one of the two
@@ -190,9 +190,9 @@ function plot_surface_change(
         B::AbstractMatrix = results.B,
         title::Union{Nothing, AbstractString} = nothing
 )
-    sd = glacier.surfaceData
+    sd = glacier.surfaceElevationData
     isnothing(sd) && throw(ArgumentError(
-        "plot_surface_change: the glacier has no dated DEMs (surfaceData)."))
+        "plot_surface_change: the glacier has no dated DEMs (surfaceElevationData)."))
     inside = findall(t -> results.t[begin] <= t <= results.t[end], sd.t)
     length(inside) >= 2 || throw(ArgumentError(
         "plot_surface_change needs two dated DEMs inside the simulated period."))
@@ -341,7 +341,7 @@ function plot_fit_to_observations(
         B::AbstractMatrix = results.B,
         title::Union{Nothing, AbstractString} = nothing
 )
-    td, sd = glacier.thicknessData, glacier.surfaceData
+    td, sd = glacier.thicknessData, glacier.surfaceElevationData
     has_H = !isnothing(td) && !isnothing(td.t) && !isempty(td.t)
     vd = glacier.velocityData
     has_V = !isempty(results.V) && !isnothing(vd) && !isempty(vd.vabs)

@@ -106,7 +106,7 @@ function glaciers2D_constructor(; save_refs::Bool = false, use_glathida_data::Bo
         # time after the start: the trajectory is as long as possible
         S = glaciers[1].S
         g_dem = Glacier2D(glaciers[1];
-            surfaceData = SurfaceData(t = [t_first - 0.5], S = [S], σ = [zero(S)]))
+            surfaceElevationData = SurfaceElevationData(t = [t_first - 0.5], S = [S], σ = [zero(S)]))
         windows[id] = (t_first - 2.0, t_first + 1.0)
         @test_logs (:info,) align_start!(params, [g_dem])
         @test windows[id] == (t_first - 0.5, t_first + 1.0)
@@ -126,7 +126,7 @@ function glaciers2D_constructor(; save_refs::Bool = false, use_glathida_data::Bo
         # with its period)
         S = glaciers[1].S
         g_dem_only = Glacier2D(glaciers[1];
-            surfaceData = SurfaceData(t = [Date(2011, 3, 1)], S = [S], σ = [zero(S)]))
+            surfaceElevationData = SurfaceElevationData(t = [Date(2011, 3, 1)], S = [S], σ = [zero(S)]))
         windows[id] = (2010.0, 2014.0)
         @test_logs (:info,) align_start!(params, [g_dem_only])
         @test windows[id] == (Sleipnir.to_floatyear(Date(2011, 3, 1)), 2014.0)

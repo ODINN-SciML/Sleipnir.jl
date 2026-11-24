@@ -297,8 +297,8 @@ Uncertainty of each cell of a glathida campaign averaged by blocks of `n` cells,
 
 The first two parts are the error of a radar measurement. They come from the picking of the
 bed reflection (`σ_picking`, in m) and from the radio-wave velocity (`σ_velocity`, as a
-fraction of the thickness). The two errors are independent, so they add in quadrature
-(Lapazaran et al., 2016, Eq. 5). The defaults are those of Grab et al. (2021): ±5 m for the
+fraction of the thickness). The two errors are assumed to be independent, so they
+add in quadrature (Lapazaran et al., 2016, Eq. 5). The defaults are those of Grab et al. (2021): ±5 m for the
 picking on average (±3 m for a well defined reflection, ±7 m for a poorly defined one) and
 0.169 ± 0.005 m ns⁻¹ for the velocity in temperate ice, which is 3%. Lapazaran et al. (2016)
 give 1 to 5% for the velocity, and a timing error that depends on the frequency of the radar
@@ -310,6 +310,9 @@ the cell, and the factor `f = representation_factor` is there because one line s
 of the cell. Its default was measured on Aletsch with two independent campaigns, at 137, 274
 and 548 m. Cells with fewer than `min_points` measurements take the median `s` of the
 campaign, or `σ_spread` (in m) if no cell of the campaign has `min_points` measurements.
+The spread is the square root of the unbiased variance estimate, so it estimates the true
+standard deviation a bit low (Jensen's inequality); there is no unbiased estimator of `σ`
+itself.
 
 `H` is the averaged grid. `grid` (mean of each cell), `count` and `sumsq` are on the native
 grid. The cells without measurement get 0.

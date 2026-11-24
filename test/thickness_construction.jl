@@ -120,22 +120,22 @@ function surface_construction()
     # A cell without value is NaN, and two equal maps with NaN are equal
     S₂ = glacier.S .+ 1.0
     S₂[1, 1] = NaN
-    surface_data = SurfaceData(t = [2000.1, 2012.8], S = [glacier.S, S₂],
+    surface_data = SurfaceElevationData(t = [2000.1, 2012.8], S = [glacier.S, S₂],
         σ = [zero(glacier.S), fill(2.0, size(S₂))])
-    glacier_with_surface_data = Glacier2D(glacier, surfaceData = surface_data)
+    glacier_with_surface_data = Glacier2D(glacier, surfaceElevationData = surface_data)
 
-    @test glacier_with_surface_data.surfaceData == deepcopy(surface_data)
-    @test glacier_with_surface_data.surfaceData ≈ deepcopy(surface_data)
+    @test glacier_with_surface_data.surfaceElevationData == deepcopy(surface_data)
+    @test glacier_with_surface_data.surfaceElevationData ≈ deepcopy(surface_data)
     @test tdata(surface_data) == [2000.1, 2012.8]
     # Each DEM is an observation
     @test count(row -> row.kind == :S, observations(glacier_with_surface_data)) == 2
 
     # The dates of the maps can be `Date`s, they are decimal years inside
     dem_dates = [Date(2000, 2, 15), Date(2012, 10, 1)]
-    surface_dates = SurfaceData(t = dem_dates, S = [glacier.S, S₂],
+    surface_dates = SurfaceElevationData(t = dem_dates, S = [glacier.S, S₂],
         σ = [zero(glacier.S), fill(2.0, size(S₂))])
     @test tdata(surface_dates) == Sleipnir.to_floatyear.(dem_dates)
-    JET.@test_opt target_modules=(Sleipnir,) SurfaceData(
+    JET.@test_opt target_modules=(Sleipnir,) SurfaceElevationData(
         t = dem_dates, S = [glacier.S, S₂],
         σ = [zero(glacier.S), fill(2.0, size(S₂))])
 end

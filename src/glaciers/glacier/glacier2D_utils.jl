@@ -263,7 +263,7 @@ function _surface_data(params, glacier_gd)
             push!(σ, grid(σ_copdem))
         end
     end
-    return isempty(t) ? nothing : SurfaceData(; t, S, σ)
+    return isempty(t) ? nothing : SurfaceElevationData(; t, S, σ)
 end
 
 function _build_glacier(params, glacier_gd, masking, masking_loss, glacier_grid, H₀, rgi_id)
@@ -393,7 +393,7 @@ function _build_glacier(params, glacier_gd, masking, masking_loss, glacier_grid,
         params_projection = params_projection,
         velocityData = velocityData,
         dhdtData = dhdt_data,
-        surfaceData = _surface_data(params, glacier_gd)
+        surfaceElevationData = _surface_data(params, glacier_gd)
     )
 end
 
@@ -797,8 +797,8 @@ function observations(glacier::Glacier2D)
             push!(rows, (; rgi_id = glacier.rgi_id, kind = :V, t, t_start, t_end, npixels))
         end
     end
-    if !isnothing(glacier.surfaceData)
-        for (t, S) in zip(glacier.surfaceData.t, glacier.surfaceData.S)
+    if !isnothing(glacier.surfaceElevationData)
+        for (t, S) in zip(glacier.surfaceElevationData.t, glacier.surfaceElevationData.S)
             push!(rows,
                 (; rgi_id = glacier.rgi_id, kind = :S, t, t_start = t, t_end = t,
                     npixels = count(isfinite, S[glacier.H₀ .> 0])))

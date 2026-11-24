@@ -1,36 +1,3 @@
-function datetime_to_floatyear(dt::DateTime)
-    y = Dates.year(dt)
-    start_of_year = DateTime(y, 1, 1)
-    start_next_year = DateTime(y + 1, 1, 1)
-    # Compute total seconds in the year and seconds since start of year
-    seconds_in_year = convert(Int, Dates.value(Day((start_next_year - start_of_year)))) *
-                      24 * 60 * 60
-    seconds_since_start = convert(Int, floor((dt - start_of_year)/Day(1))) * 24 * 60 * 60 +
-                          Dates.value(Hour(dt)) * 3600 + Dates.value(Minute(dt)) * 60 +
-                          Dates.value(Second(dt))
-    return y + seconds_since_start / seconds_in_year
-end
-
-"""
-    to_floatyear(t)
-
-A time in decimal years. A number is kept, and a `Date` or a `DateTime` is converted with
-`datetime_to_floatyear`. The times of the parameters and of the observations accept all
-three; they are decimal years inside.
-"""
-to_floatyear(t::Real) = Sleipnir.Float(t)
-to_floatyear(t::DateTime) = Sleipnir.Float(datetime_to_floatyear(t))
-to_floatyear(t::Date) = to_floatyear(DateTime(t))
-
-function yearfrac(p::Period)
-    # Convert the period to days
-    days = Dates.value(convert(Day, p))
-    return days / 365.25
-end
-function yearfrac(p::Month)
-    return Dates.value(p)/12
-end
-
 """
     indFromT(tspan, tstops, t)
 

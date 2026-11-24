@@ -17,7 +17,7 @@ providing `nothing` as the default value.
 /!\\ WARNING /!\\ `Glacier` objects should not be constructed
 manually, but rather through the `initialize_glaciers` function.
 
-`Glacier2D{F <: AbstractFloat, I <: Integer, CLIM <: Climate2D, THICKDATA <: Union{<:ThicknessData, Nothing}, SURFVELDATA <: Union{<:SurfaceVelocityData, Nothing}, DHDTDATA <: Union{<:DhdtData, Nothing}, SURFDATA <: Union{<:SurfaceData, Nothing}} <: AbstractGlacier`
+`Glacier2D{F <: AbstractFloat, I <: Integer, CLIM <: Climate2D, THICKDATA <: Union{<:ThicknessData, Nothing}, SURFVELDATA <: Union{<:SurfaceVelocityData, Nothing}, DHDTDATA <: Union{<:DhdtData, Nothing}, SURFELEVDATA <: Union{<:SurfaceElevationData, Nothing}} <: AbstractGlacier`
 
 # Fields
 
@@ -51,13 +51,13 @@ manually, but rather through the `initialize_glaciers` function.
   - `thicknessData::THICKDATA`: Thickness data structure that is used to store the reference values.
   - `velocityData::SURFVELDATA`: Surface velocity data structure that is used to store the reference values.
   - `dhdtData::DHDTDATA`: Structure that is used to store the reference values of the mean glacier surface elevation change. The `uncertainty` field on `DhdtData` carries the associated uncertainty (e.g. from Hugonnet et al. 2021).
-  - `surfaceData::SURFDATA`: Dated DEMs, used as observations of the surface elevation.
+  - `surfaceElevationData::SURFELEVDATA`: Dated DEMs, used as observations of the surface elevation.
 """
 mutable struct Glacier2D{F <: AbstractFloat, I <: Integer, CLIM <: Climate2D,
     THICKDATA <: Union{<:ThicknessData, Nothing},
     SURFVELDATA <: Union{<:SurfaceVelocityData, Nothing},
     DHDTDATA <: Union{<:DhdtData, Nothing},
-    SURFDATA <: Union{<:SurfaceData, Nothing}} <: AbstractGlacier
+    SURFELEVDATA <: Union{<:SurfaceElevationData, Nothing}} <: AbstractGlacier
     rgi_id::String
     name::String
     climate::CLIM
@@ -88,7 +88,7 @@ mutable struct Glacier2D{F <: AbstractFloat, I <: Integer, CLIM <: Climate2D,
     thicknessData::THICKDATA
     velocityData::SURFVELDATA
     dhdtData::DHDTDATA
-    surfaceData::SURFDATA
+    surfaceElevationData::SURFELEVDATA
 end
 
 """
@@ -123,14 +123,14 @@ end
         thicknessData::THICKDATA = nothing,
         velocityData::SURFVELDATA = nothing,
         dhdtData::DHDTDATA = nothing,
-        surfaceData::SURFDATA = nothing,
+        surfaceElevationData::SURFELEVDATA = nothing,
     ) where {
         F <: AbstractFloat,
         I <: Integer,
         THICKDATA <: Union{<: ThicknessData, Nothing},
         SURFVELDATA <: Union{<: SurfaceVelocityData, Nothing},
         DHDTDATA <: Union{<:DhdtData, Nothing},
-        SURFDATA <: Union{<:SurfaceData, Nothing},
+        SURFELEVDATA <: Union{<:SurfaceElevationData, Nothing},
     }
 
 Constructs a `Glacier2D` object with the given parameters, including default ones.
@@ -167,7 +167,7 @@ Constructs a `Glacier2D` object with the given parameters, including default one
   - `thicknessData::THICKDATA`: Thickness data structure that is used to store the reference values.
   - `velocityData::SURFVELDATA`: Surface velocity data structure that is used to store the reference values.
   - `dhdtData::DHDTDATA`: Structure that is used to store the reference values of the mean glacier surface elevation change.
-  - `surfaceData::SURFDATA`: Dated DEMs, used as observations of the surface elevation.
+  - `surfaceElevationData::SURFELEVDATA`: Dated DEMs, used as observations of the surface elevation.
 
 # Returns
 
@@ -205,26 +205,26 @@ function Glacier2D(;
         thicknessData::THICKDATA = nothing,
         velocityData::SURFVELDATA = nothing,
         dhdtData::DHDTDATA = nothing,
-        surfaceData::SURFDATA = nothing
+        surfaceElevationData::SURFELEVDATA = nothing
 ) where {
         F <: AbstractFloat,
         I <: Integer,
         THICKDATA <: Union{<:ThicknessData, Nothing},
         SURFVELDATA <: Union{<:SurfaceVelocityData, Nothing},
         DHDTDATA <: Union{<:DhdtData, Nothing},
-        SURFDATA <: Union{<:SurfaceData, Nothing}
+        SURFELEVDATA <: Union{<:SurfaceElevationData, Nothing}
 }
     if isnothing(climate)
         climate = DummyClimate2D()
     end
     return Glacier2D{Sleipnir.Float, Sleipnir.Int, typeof(climate),
-        typeof(thicknessData), typeof(velocityData), typeof(dhdtData), typeof(surfaceData)}(
+        typeof(thicknessData), typeof(velocityData), typeof(dhdtData), typeof(surfaceElevationData)}(
         rgi_id, name, climate, H₀, H_glathida,
         S, B, V, Vx, Vy, A, C, n, p, q,
         slope, dist_border, mask, mask_loss, Coords,
         Δx, Δy, nx, ny,
         cenlon, cenlat, params_projection,
-        thicknessData, velocityData, dhdtData, surfaceData
+        thicknessData, velocityData, dhdtData, surfaceElevationData
     )
 end
 
@@ -234,7 +234,7 @@ end
         thicknessData::Union{<: ThicknessData, Nothing} = nothing,
         velocityData::Union{<: SurfaceVelocityData, Nothing} = nothing,
         dhdtData::Union{<: DhdtData, Nothing} = nothing,
-        surfaceData::Union{<: SurfaceData, Nothing} = nothing,
+        surfaceElevationData::Union{<: SurfaceElevationData, Nothing} = nothing,
     )
 
 Copies a `Glacier2D` object and updates the thickness, surface velocity, elevation change and/or surface elevation data.
@@ -245,7 +245,7 @@ Copies a `Glacier2D` object and updates the thickness, surface velocity, elevati
   - `thicknessData::Union{<: ThicknessData, Nothing}`: Thickness data structure that is used to store the reference values. Default is `nothing` which keeps the existing thickness data.
   - `velocityData::Union{<: SurfaceVelocityData, Nothing}`: Surface velocity data structure that is used to store the reference values. Default is `nothing` which keeps the existing surface velocity data.
   - `dhdtData::Union{<: DhdtData, Nothing}`: Structure that is used to store the reference values of the mean glacier surface elevation change. Default is `nothing` which keeps the existing mean glacier surface elevation change.
-  - `surfaceData::Union{<: SurfaceData, Nothing}`: Dated DEMs. Default is `nothing` which keeps the existing DEMs.
+  - `surfaceElevationData::Union{<: SurfaceElevationData, Nothing}`: Dated DEMs. Default is `nothing` which keeps the existing DEMs.
 
 # Returns
 
@@ -256,16 +256,17 @@ function Glacier2D(
         thicknessData::Union{<:ThicknessData, Nothing} = nothing,
         velocityData::Union{<:SurfaceVelocityData, Nothing} = nothing,
         dhdtData::Union{<:DhdtData, Nothing} = nothing,
-        surfaceData::Union{<:SurfaceData, Nothing} = nothing
+        surfaceElevationData::Union{<:SurfaceElevationData, Nothing} = nothing
 )
     thicknessData = isnothing(thicknessData) ? glacier.thicknessData : thicknessData
     velocityData = isnothing(velocityData) ? glacier.velocityData : velocityData
     dhdtData = isnothing(dhdtData) ? glacier.dhdtData : dhdtData
-    surfaceData = isnothing(surfaceData) ? glacier.surfaceData : surfaceData
+    surfaceElevationData = isnothing(surfaceElevationData) ? glacier.surfaceElevationData :
+                           surfaceElevationData
     return Glacier2D{
         Sleipnir.Float, Sleipnir.Int,
         typeof(glacier.climate), typeof(thicknessData), typeof(velocityData),
-        typeof(dhdtData), typeof(surfaceData)
+        typeof(dhdtData), typeof(surfaceElevationData)
     }(
         glacier.rgi_id, glacier.name, glacier.climate, glacier.H₀, glacier.H_glathida,
         glacier.S, glacier.B, glacier.V, glacier.Vx, glacier.Vy,
@@ -273,7 +274,7 @@ function Glacier2D(
         glacier.slope, glacier.dist_border, glacier.mask, glacier.mask_loss, glacier.Coords,
         glacier.Δx, glacier.Δy, glacier.nx, glacier.ny,
         glacier.cenlon, glacier.cenlat, glacier.params_projection,
-        thicknessData, velocityData, dhdtData, surfaceData
+        thicknessData, velocityData, dhdtData, surfaceElevationData
     )
 end
 
@@ -314,7 +315,7 @@ function Base.:(==)(a::Glacier2D, b::Glacier2D)
         safe_approx(a.cenlat, b.cenlat; rtol = 1e-5) &&
         a.params_projection == b.params_projection &&
         a.thicknessData == b.thicknessData && a.velocityData == b.velocityData &&
-        a.dhdtData == b.dhdtData && a.surfaceData == b.surfaceData
+        a.dhdtData == b.dhdtData && a.surfaceElevationData == b.surfaceElevationData
 end
 
 function Base.:(≈)(a::Glacier2D, b::Glacier2D)
@@ -335,7 +336,7 @@ function Base.:(≈)(a::Glacier2D, b::Glacier2D)
         safe_approx(a.thicknessData, b.thicknessData) &&
         safe_approx(a.velocityData, b.velocityData) &&
         safe_approx(a.dhdtData, b.dhdtData) &&
-        safe_approx(a.surfaceData, b.surfaceData)
+        safe_approx(a.surfaceElevationData, b.surfaceElevationData)
 end
 
 function diffToDict(a::Glacier2D, b::Glacier2D)
@@ -368,7 +369,7 @@ function diffToDict(a::Glacier2D, b::Glacier2D)
         :thicknessData => a.thicknessData == b.thicknessData,
         :velocityData => a.velocityData == b.velocityData,
         :dhdtData => a.dhdtData == b.dhdtData,
-        :surfaceData => a.surfaceData == b.surfaceData
+        :surfaceElevationData => a.surfaceElevationData == b.surfaceElevationData
     )
 end
 
@@ -444,7 +445,7 @@ function Base.show(io::IO, glacier::Glacier2D)
         printstyled(io, "   w/"; color = :blue)
     end
     print(io, " dhdt data")
-    if isnothing(glacier.surfaceData)
+    if isnothing(glacier.surfaceElevationData)
         printstyled(io, "   w/o"; color = :red)
     else
         printstyled(io, "   w/"; color = :blue)

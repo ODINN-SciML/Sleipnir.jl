@@ -133,7 +133,8 @@ function glaciers2D_plots()
             dem_b = dem_a .- 5.0
             dem_b[findfirst(footprint)] = NaN
             glacier_i = Glacier2D(glacier_obs;
-                surfaceData = SurfaceData(; t = [2010.5, 2014.5], S = [dem_a, dem_b],
+                surfaceElevationData = SurfaceElevationData(;
+                    t = [2010.5, 2014.5], S = [dem_a, dem_b],
                     σ = [zero(dem_a), zero(dem_b)]))
             results_i = Results(glaciers[1], ifm;
                 H = [footprint .* 200.0, footprint .* 180.0],
@@ -144,7 +145,8 @@ function glaciers2D_plots()
             # The dated DEMs are observations too: they are in the 3D plot and in the timeline
             @test plot_observations(glacier_i; tspan = (2009.0, 2016.0)) isa Figure
             @test plot_observations(
-                Glacier2D(glaciers[1]; surfaceData = glacier_i.surfaceData)) isa Figure
+                Glacier2D(glaciers[1]; surfaceElevationData = glacier_i.surfaceElevationData)) isa
+                  Figure
             @test plot_observation_timeline([glacier_i, glaciers[1]];
                 tspan = (2008.0, 2017.0)) isa Figure
             # Through the router, which needs the glacier

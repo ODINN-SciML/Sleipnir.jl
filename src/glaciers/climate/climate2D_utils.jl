@@ -5,7 +5,7 @@
 
 export downscale_2D_climate!, downscale_2D_climate,
        get_cumulative_climate!, get_cumulative_climate,
-       apply_t_grad!, trim_period, partial_year, get_longterm_temps,
+       apply_t_grad!, trim_period, get_longterm_temps,
        get_winter_prcp_factor, ClimateWindow, precompute_climate_windows
 
 function _aggregate_raw_layer(climate_raw_step::RasterStack, layer::Symbol; reducer = sum)
@@ -248,6 +248,8 @@ asserted in the test suite rather than assumed.
 function precompute_climate_windows(
         climate::Climate2D, tspan, step::Sleipnir.Float,
         gradient_bounds = [-0.009, -0.003])
+    # Without the -1e-6, an exact multiple of `step` can land a few eps above the integer
+    # in Float64, and `ceil` would count one window too many
     n = ceil(Int, (tspan[2] - tspan[1]) / step - 1e-6)
     n > 0 || throw(ArgumentError("tspan $(tspan) spans no mass balance step of $(step)."))
     t_first = partial_year(Day, Sleipnir.Float(tspan[1]))
@@ -624,46 +626,6 @@ function trim_period(period, climate)
 
     return period
 end
-
-"""
-    partial_year(period::Type{<:Period}, float)
-
-Calculate a partial year date based on a floating-point year value.
-
-# Arguments
-
-  - `period::Type{<:Period}`: The type of period to use (e.g., `Month`, `Day`).
-  - `float::Sleipnir.Float`: The floating-point year value.
-
-# Returns
-
-  - `Date`: The calculated date corresponding to the partial year.
-"""
-function partial_year(period::Type{<:Period}, float::Sleipnir.Float)
-    _year, Δ = divrem(float, 1)
-    year_start = Date(convert(Int, _year))
-    year = period((year_start + Year(1)) - year_start)
-    partial = period(round(Dates.value(year) * Δ))
-    year_start + partial
-end
-function partial_year(period::Type{<:Period}, floats::Vector{Sleipnir.Float})
-    map(f -> partial_year(period, f), floats)
-end
-
-"""
-    partial_year(float::Sleipnir.Float) -> Sleipnir.Float
-
-Calculate the partial year value based on the given floating-point number.
-
-# Arguments
-
-  - `float::Sleipnir.Float`: A floating-point number representing the fraction of the year.
-
-# Returns
-
-  - `Sleipnir.Float`: The calculated partial year value.
-"""
-partial_year(float) = partial_year(Day, float)
 
 """
     get_longterm_temps(rgi_id::String, params::Parameters, climate::RasterStack) -> Array{Float64}

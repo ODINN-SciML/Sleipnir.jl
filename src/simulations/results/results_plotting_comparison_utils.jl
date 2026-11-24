@@ -397,7 +397,7 @@ end
 
 Make a 3D figure of where and when a glacier has observations: x and y are in km (north up)
 and z is the time. Ice thickness surveys, surface velocity maps and the dated DEMs
-(`glacier.surfaceData`, on the cells of the glacier) are drawn at their dates, coloured by value
+(`glacier.surfaceElevationData`, on the cells of the glacier) are drawn at their dates, coloured by value
 (one thin colour bar for each). Zero or NaN means no observation, so those cells are not drawn.
 To the right of the box, outside it, a text gives the name and the exact date of each observation
 (a velocity map also its period), at the height of its date, with a small triangle that points to
@@ -412,7 +412,7 @@ do not overlap. The glacier-wide `:dhdt` is only in [`plot_observation_timeline`
 function plot_observations(
         glacier::Glacier2D; tspan = nothing, max_points::Int = 20_000,
         title::Union{Nothing, AbstractString} = glacier.rgi_id)
-    td, vd, sd = glacier.thicknessData, glacier.velocityData, glacier.surfaceData
+    td, vd, sd = glacier.thicknessData, glacier.velocityData, glacier.surfaceElevationData
     H = _observed_pixels(glacier, isnothing(td) ? [] : something(td.H, []), tdata(td);
         max_points)
     V = _observed_pixels(glacier, isnothing(vd) ? [] : something(vd.vabs, []),
