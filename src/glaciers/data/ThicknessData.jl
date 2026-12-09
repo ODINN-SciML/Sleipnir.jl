@@ -29,7 +29,10 @@ function ThicknessData(t::Vector{<:Union{Real, Date, DateTime}},
 end
 
 function Base.:(==)(a::ThicknessData, b::ThicknessData)
-    a.t == b.t && a.H == b.H && a.σ == b.σ
+    # The dates are the mean of many measurements, so their last bits depend on
+    # the order of the summation, which the compiler changes with the platform.
+    # Compare them with a small tolerance, like the projection-derived coordinates.
+    safe_approx(a.t, b.t; rtol = 1e-12) && a.H == b.H && a.σ == b.σ
 end
 
 function Base.:(≈)(a::ThicknessData, b::ThicknessData)
