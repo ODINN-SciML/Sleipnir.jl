@@ -57,6 +57,9 @@ end
 
 include(src_dir*"/setup/config.jl")
 
+# Time utils shared across the package
+include(src_dir*"/utils/dates_utils.jl")
+
 # Anything related to managing glacier data used for data assimilation
 include(src_dir*"/glaciers/data/Data.jl")
 
