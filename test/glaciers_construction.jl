@@ -175,6 +175,16 @@ function glaciers2D_constructor(; save_refs::Bool = false, use_glathida_data::Bo
             println("Glacier n°$i")
             println("Glacier fields identical: ",
                 Sleipnir.diffToDict(glaciers[i], glaciers_ref[i]))
+            if !isnothing(glaciers[i].thicknessData) &&
+               !isnothing(glaciers_ref[i].thicknessData) &&
+               !(glaciers[i].thicknessData == glaciers_ref[i].thicknessData)
+                println("thicknessData.t new: ", glaciers[i].thicknessData.t)
+                println("thicknessData.t ref: ", glaciers_ref[i].thicknessData.t)
+                println("thicknessData.H identical: ",
+                    glaciers[i].thicknessData.H == glaciers_ref[i].thicknessData.H)
+                println("thicknessData.σ identical: ",
+                    glaciers[i].thicknessData.σ == glaciers_ref[i].thicknessData.σ)
+            end
             if !(glaciers[i].climate == glaciers_ref[i].climate)
                 println("Climate fields identical: = ",
                     Sleipnir.diffToDict(glaciers[i].climate, glaciers_ref[i].climate))
