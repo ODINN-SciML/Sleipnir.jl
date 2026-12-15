@@ -35,15 +35,15 @@ This function performs the following steps:
  2. Filters out missing glaciers from the provided RGI IDs.
  3. Generates raw climate data for the glaciers if necessary.
  4. Initializes the glaciers using the provided RGI IDs and parameters.
- 5. If `use_glathida_data` is enabled in the simulation parameters, assigns GlaThiDa data to the glaciers: the dated survey campaigns as `thicknessData` (one map and one date for each campaign) and, for older code, the map of all the dates averaged in `H_glathida`.
+ 5. If `use_glathida_data` is enabled in the simulation parameters, assigns all the available ice thickness observations to the glaciers: the GlaThiDa dated survey campaigns and the `thickness_obs` observations, merged into `thicknessData` (one map and one date for each observation) and, for older code, the map of all the GlaThiDa dates averaged in `H_glathida`. The `thickness_obs` observations are read with `pmap`: with multiprocessing enabled, every worker must load ArchGDAL too, with `@everywhere import ArchGDAL`, because the Rasters extension loads only in the processes that import it.
 
 # Errors
 
-  - Throws an error if none of the provided RGI IDs have GlaThiDa data.
+  - Throws an error if none of the provided RGI IDs have ice thickness observations (GlaThiDa data or `thickness_obs` observations).
 
 # Warnings
 
-  - Issues a warning if not all glaciers have GlaThiDa data available.
+  - Issues a warning if not all glaciers have ice thickness observations available.
 
 # Example
 
@@ -100,30 +100,39 @@ function initialize_glaciers(
 
     if params.simulation.use_glathida_data
 
-        # Obtain H_glathida values for the valid RGI IDs
-        H_glathida_values, valid_glaciers = get_glathida!(glaciers, params)
+        # Observations of the `thickness_obs/` folder of each glacier (`nothing` if none)
+        extra_obs = pmap(g -> thickness_obs_series(g, params), glaciers)
+        extra = Dict(g.rgi_id => series for (g, series) in zip(glaciers, extra_obs))
+
+        # Obtain H_glathida values for the valid RGI IDs. Only the glaciers with no
+        # observation at all (GlaThiDa or `thickness_obs`) are removed
+        H_glathida_values,
+        valid_glaciers = get_glathida!(
+            glaciers, params; keep_glacier = g -> !isnothing(extra[g.rgi_id]))
         valid_rgi_ids = [glacier.rgi_id for glacier in valid_glaciers]
 
         if isempty(valid_rgi_ids)
-            error("None of the provided RGI IDs have GlaThiDa data. Requested RGI IDs: $(rgi_ids). Check that the IDs have matching records in the GlaThiDa dataset.")
+            error("None of the provided RGI IDs have ice thickness observations. Requested RGI IDs: $(rgi_ids). Check that the IDs have matching records in the GlaThiDa dataset or in a thickness_obs/ folder.")
         end
 
         if length(valid_rgi_ids) < length(rgi_ids)
-            @warn "Not all glaciers have GlaThiDa data available."
+            @warn "Not all glaciers have ice thickness observations available."
         end
 
         # Create a mapping from RGI ID to H_glathida value
         rgi_to_H_glathida = Dict(zip(valid_rgi_ids, H_glathida_values))
 
-        # Assign H_glathida to glaciers with valid RGI IDs
-        for glacier in glaciers
-            if glacier.rgi_id in valid_rgi_ids
-                glacier.H_glathida = rgi_to_H_glathida[glacier.rgi_id]
+        # A glacier kept only for its `thickness_obs` has no GlaThiDa campaign, and
+        # H_glathida keeps its default value
+        glaciers = map(valid_glaciers) do glacier
+            H_glathida = rgi_to_H_glathida[glacier.rgi_id]
+            has_glathida = any(!=(0.0), H_glathida)
+            if has_glathida
+                glacier.H_glathida = H_glathida
             end
+            series = has_glathida ? glathida_thickness_series(glacier, params) : nothing
+            Glacier2D(glacier; thicknessData = _merge_thickness(series, extra[glacier.rgi_id]))
         end
-        # The dated survey campaigns are the thickness observations used by the losses
-        glaciers = map(
-            g -> Glacier2D(g; thicknessData = glathida_thickness_series(g, params)), glaciers)
     end
 
     return glaciers

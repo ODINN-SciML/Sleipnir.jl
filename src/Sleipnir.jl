@@ -19,6 +19,7 @@ using HDF5
 using ComponentArrays
 using Rasters
 using CSV
+using CRC32c: crc32c # Checksum of the thickness_obs files
 using DataFrames: DataFrame, subset, ByRow # Some of the exported bindings conflict with Rasters
 using JSON
 import NCDatasets

@@ -16,7 +16,7 @@ A structure to hold simulation parameters for a simulation in ODINN.
   - `use_velocities::Bool`: Flag to indicate whether velocities should be calculated.
   - `f_surface_velocity_factor::F`: Numerical factor representing the ratio between depth integrated ice velocity and surface velocity.
   - `overwrite_climate::Bool`: Flag to indicate whether to overwrite climate data.
-  - `use_glathida_data::Bool`: Flag to indicate whether to use GLATHIDA data.
+  - `use_glathida_data::Bool`: Flag to indicate whether to load all the available ice thickness observations: the GlaThiDa survey campaigns and the `thickness_obs` observations of each glacier. The name is legacy, the flag covers every source; it will be renamed after 2.0.
   - `tspan::Tuple{F, F}`: Time span for the simulation.
   - `step_MB::F`: Time step for the MB simulation.
   - `multiprocessing::Bool`: Flag to indicate whether multiprocessing should be used.
@@ -97,7 +97,7 @@ Constructor for `SimulationParameters` type, including default values.
   - `use_velocities::Bool`: Whether to calculate velocities (default: `true`).
   - `f_surface_velocity_factor::F`: Numerical factor representing the ratio between depth integrated ice velocity and surface velocity (default: `1.0`).
   - `overwrite_climate::Bool`: Whether to overwrite climate data (default: `false`).
-  - `use_glathida_data::Bool`: Whether to use GLATHIDA data (default: `false`).
+  - `use_glathida_data::Bool`: Whether to load all the available ice thickness observations: the GlaThiDa survey campaigns and the `thickness_obs` observations of each glacier (default: `false`). The name is legacy, the flag covers every source; it will be renamed after 2.0.
   - `velocity_product::Symbol`: Source of velocity product data (default: `:Millan22`).
   - `float_type::DataType`: Data type for floating point numbers (default: `Float64`).
   - `int_type::DataType`: Data type for integers (default: `Int64`).

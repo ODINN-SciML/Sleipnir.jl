@@ -25,12 +25,17 @@ end
 if !parse(Bool, get(ENV, "CI", "false"))
     using Revise
 end
+# Reading and resampling the `thickness_obs` observations needs the Rasters
+# extension for ArchGDAL, a test dependency
+import ArchGDAL
 using Sleipnir
 using Sleipnir: Parameters
 using Test
+using Distributed
 using JLD2
 using Infiltrator
 using CairoMakie
+using CSV
 using JSON
 using Rasters
 import NCDatasets
@@ -73,6 +78,9 @@ ENV["GKSwstype"]="nul"
         @testset "Surface velocity datacube" surface_velocity_data()
         @testset "Thickness data constructor" thickness_construction()
         @testset "Uncertainty of a glathida cell" glathida_sigma()
+        @testset "Merge of thickness observations" merge_thickness_data()
+        @testset "Thickness observations from thickness_obs" thickness_obs_loader()
+        @testset "Thickness observations in initialize_glaciers" thickness_obs_integration()
         @testset "Surface data constructor" surface_construction()
         @testset "Results instantiation w/o velocity datacube" results_default(save_refs = false)
         @testset "Results instantiation w/ velocity datacube" results_default(
